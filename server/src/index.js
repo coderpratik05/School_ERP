@@ -9,9 +9,9 @@ import jwt from "jsonwebtoken";
 import { q, tx } from "./db.js";
 import { COLLECTIONS, canWrite, canDelete, readFilter, shape, isKid } from "./rules.js";
 
-const { JWT_SECRET, CLIENT_ORIGIN = "http://localhost:5173", PORT = 4000 } = process.env;
-if (!JWT_SECRET || JWT_SECRET.length < 32) { console.error("JWT_SECRET must be set (32+ characters). See .env.example"); process.exit(1); }
-if (!process.env.DATABASE_URL) { console.error("DATABASE_URL must be set. See .env.example"); process.exit(1); }
+if (!JWT_SECRET || JWT_SECRET.length < 32) {
+  throw new Error("JWT_SECRET must be set (32+ characters).");
+}
 
 const app = express();
 app.set("trust proxy", 1); // behind Render / Railway / Vercel proxies
