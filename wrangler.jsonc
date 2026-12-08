@@ -4,6 +4,9 @@
   "main": "server/src/worker.js",
   "compatibility_date": "2026-12-09",
   "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "CLOUDFLARE_WORKERS": "1"
+  },
   "assets": {
     "directory": "./client/dist",
     "binding": "ASSETS",
