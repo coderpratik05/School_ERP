@@ -1,1 +1,19 @@
-
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "school-erp",
+  "main": "server/src/worker.js",
+  "compatibility_date": "2026-12-09",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./client/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "8253a0fdf58146128abdfe304f4ac5ca"
+    }
+  ]
+}
