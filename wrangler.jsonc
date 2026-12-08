@@ -5,8 +5,9 @@
   "compatibility_date": "2026-12-09",
   "compatibility_flags": ["nodejs_compat"],
   "vars": {
-    "CLOUDFLARE_WORKERS": "1"
-  },
+  "CLOUDFLARE_WORKERS": "1",
+  "CLIENT_ORIGIN": "https://school-erp.coder-pratik05.workers.dev"
+},
   "assets": {
     "directory": "./client/dist",
     "binding": "ASSETS",
