@@ -162,6 +162,8 @@ app.use((e, _req, res, _next) => {
 });
 
 // On Vercel the platform runs the exported app itself; locally and on other hosts we start a server.
-if (!process.env.VERCEL) app.listen(PORT, () => console.log(`School ERP API listening on :${PORT}`));
+if (process.env.CLOUDFLARE_WORKERS !== "1") {
+  app.listen(PORT, () => console.log(`School ERP API listening on :${PORT}`));
+}
 
 export default app;
