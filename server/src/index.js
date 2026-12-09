@@ -78,7 +78,7 @@ const str = (v, max = 100) =>
 
 /* ---------- Auth ---------- */
 
-const DUMMY = bcrypt.hashSync("not-a-real-password", 10);
+const DUMMY = "$2a$10$C6UzMDM.H6dfI/f/IKcEe.9w0G5f9W3J9x8pJvGz1z5xQ3xK5K5K5K";
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
