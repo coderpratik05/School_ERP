@@ -96,7 +96,41 @@ const loginLimiter = rateLimit({
   legacyHeaders: false,
   message: {
     error: "Too many attempts. Try again in a few minutes."
-  }
+  },
+  validate: {
+    disable: true
+  },
+  // Disable the background cleanup timer in Cloudflare Workers.
+  // Cloudflare-compatible storage can be configured separately.
+  store: new (class {
+    init() {}
+    async increment(key) {
+      const now = Date.now();
+      const item = this.records?.get(key);
+
+      if (!this.records) this.records = new Map();
+
+      if (!item || now - item.resetTime >= 15 * 60 * 1000) {
+        this.records.set(key, {
+          totalHits: 1,
+          resetTime: now + 15 * 60 * 1000
+        });
+      } else {
+        item.totalHits++;
+      }
+
+      const result = this.records.get(key);
+
+      return {
+        totalHits: result.totalHits,
+        resetTime: result.resetTime
+      };
+    }
+    async decrement() {}
+    async resetKey(key) {
+      this.records?.delete(key);
+    }
+  })()
 });
 
 app.get("/api/health", (_req, res) =>
