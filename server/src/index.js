@@ -4,7 +4,6 @@ import crypto from "node:crypto";
 import express from "express";
 import helmet from "helmet";
 import cors from "cors";
-import rateLimit from "express-rate-limit";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { q, tx } from "./db.js";
@@ -88,50 +87,45 @@ const str = (v, max = 100) =>
 
 const DUMMY = "$2a$10$C6UzMDM.H6dfI/f/IKcEe.9w0G5f9W3J9x8pJvGz1z5xQ3xK5K5K5K";
 
-const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 20,
-  skipSuccessfulRequests: true,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    error: "Too many attempts. Try again in a few minutes."
-  },
-  validate: {
-    disable: true
-  },
-  // Disable the background cleanup timer in Cloudflare Workers.
-  // Cloudflare-compatible storage can be configured separately.
-  store: new (class {
-    init() {}
-    async increment(key) {
-      const now = Date.now();
-      const item = this.records?.get(key);
+// Cloudflare-compatible login rate limiter.
+// No background timers or asynchronous initialization.
+const loginAttempts = new Map();
 
-      if (!this.records) this.records = new Map();
+const loginLimiter = (req, res, next) => {
+  const key = req.ip || "unknown";
+  const now = Date.now();
+  const windowMs = 15 * 60 * 1000;
+  const maxAttempts = 20;
 
-      if (!item || now - item.resetTime >= 15 * 60 * 1000) {
-        this.records.set(key, {
-          totalHits: 1,
-          resetTime: now + 15 * 60 * 1000
-        });
-      } else {
-        item.totalHits++;
+  let record = loginAttempts.get(key);
+
+  if (!record || now >= record.resetTime) {
+    record = {
+      count: 0,
+      resetTime: now + windowMs
+    };
+  }
+
+  if (record.count >= maxAttempts) {
+    return res.status(429).json({
+      error: "Too many attempts. Try again in a few minutes."
+    });
+  }
+
+  record.count++;
+  loginAttempts.set(key, record);
+
+  // Remove expired records when the map becomes large.
+  if (loginAttempts.size > 10000) {
+    for (const [storedKey, storedRecord] of loginAttempts) {
+      if (now >= storedRecord.resetTime) {
+        loginAttempts.delete(storedKey);
       }
-
-      const result = this.records.get(key);
-
-      return {
-        totalHits: result.totalHits,
-        resetTime: result.resetTime
-      };
     }
-    async decrement() {}
-    async resetKey(key) {
-      this.records?.delete(key);
-    }
-  })()
-});
+  }
+
+  next();
+};
 
 app.get("/api/health", (_req, res) =>
   res.json({ ok: true })
