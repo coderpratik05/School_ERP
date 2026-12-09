@@ -17,6 +17,14 @@ import {
   isKid
 } from "./rules.js";
 
+if (process.env.CLOUDFLARE_WORKERS === "1") {
+  bcrypt.setRandomFallback((length) => {
+    const bytes = new Uint8Array(length);
+    crypto.getRandomValues(bytes);
+    return Array.from(bytes);
+  });
+}
+
 // Environment configuration
 let JWT_SECRET = process.env.JWT_SECRET;
 let CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:5173";
